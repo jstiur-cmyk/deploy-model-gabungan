@@ -1,3 +1,4 @@
+import io
 import pickle
 
 import numpy as np
@@ -6,18 +7,15 @@ from PIL import Image
 
 st.set_page_config(page_title="Deploy Model", layout="centered")
 
-
 @st.cache_resource
 def muat_model_regresi():
     with open("model.pkl", "rb") as f:
         return pickle.load(f, encoding="bytes")
 
-
 @st.cache_resource
 def muat_model_ann():
     from tensorflow.keras.models import load_model
     return load_model("model.h5")
-
 
 st.title("Deploy Model Machine Learning")
 menu = st.sidebar.radio(
@@ -48,8 +46,12 @@ else:
     )
 
     if file is not None:
-        gambar = Image.open(file).convert("RGB")
-        st.image(gambar, caption="Gambar yang di-upload", width=300)
+        gambar = Image.open(io.BytesIO(file.getvalue())).convert("RGB")
+
+        # preview dikecilkan dan dijadikan JPEG supaya pasti tampil
+        preview = gambar.copy()
+        preview.thumbnail((500, 500))
+        st.image(preview, caption="Gambar yang di-upload", output_format="JPEG")
 
         model = muat_model_ann()
         kelas = {0: "Cat (Kucing)", 1: "Dog (Anjing)"}
